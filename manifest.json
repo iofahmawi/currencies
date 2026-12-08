@@ -1,0 +1,19 @@
+{
+  "name": "محول العملات",
+  "short_name": "محول العملات",
+  "start_url": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "lang": "ar",
+  "dir": "rtl",
+  "background_color": "#ffffff",
+  "theme_color": "#f4f6f8",
+  "icons": [
+    {
+      "src": "icon-1440.png",
+      "sizes": "1440x1440",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

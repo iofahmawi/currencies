@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>محول العملات</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-1440.png">
+<link rel="apple-touch-icon" href="icon-1440.png">
+<meta name="theme-color" content="#f4f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10161c" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="محول العملات">
+<script>try{const t=JSON.parse(localStorage.getItem('my-currency-theme'));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--text:#1c2733;--muted:#6b7a89;--accent:#2563eb;--border:#e2e8ee;--danger:#c0392b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161c;--card:#19222b;--text:#e8eef3;--muted:#93a3b2;--accent:#2563eb;--border:#2a3642;--danger:#ef6b5b}}
+:root[data-theme="dark"]{--bg:#10161c;--card:#19222b;--text:#e8eef3;--muted:#93a3b2;--accent:#2563eb;--border:#2a3642;--danger:#ef6b5b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scrollbar-width:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
+html,body{height:100%;overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+.wrap{height:100%;display:flex;flex-direction:column;max-width:520px;margin:0 auto;padding:16px}
+.wrap>.list{flex:1 1 0;min-height:0;overflow:hidden auto;overscroll-behavior:contain;margin:0 -16px -16px;padding:10px 16px 10.75px;scrollbar-width:none}
+.wrap>.list::-webkit-scrollbar{display:none}
+.wrap>.list>*{flex:none}
+.head{position:relative;z-index:6;background:var(--bg);margin:-16px -16px 0;padding:16px 16px 6px}
+@media (display-mode:standalone){html,body,.wrap>.list{overscroll-behavior:none}.wrap{padding-top:17px}.head{margin-top:-17px;padding-top:17px}}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:1px 0 16px}
+h1{font-size:20px;margin:0;display:flex;align-items:center;gap:8px;-webkit-user-select:none;user-select:none}
+h1 svg{color:var(--accent);flex:none}
+.tools{display:flex;gap:8px}
+.dmenu{position:fixed;z-index:15;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.dmenu[hidden]{display:none}
+.dmenu button{display:flex;align-items:center;gap:10px;width:100%;height:46px;padding:0;padding-inline-start:12px;padding-inline-end:20px;background:transparent;border:0;border-radius:8px;color:var(--text);font:inherit;font-size:15px;font-weight:600;cursor:pointer;text-align:right}
+.dmenu button:active{background:var(--bg)}
+.dmenu button svg{color:var(--accent);flex:none}
+#refresh,#moreBtn{width:38px;height:38px;padding:0;display:flex;align-items:center;justify-content:center;color:var(--text);background:var(--card);border:1px solid var(--border);border-radius:10px;cursor:pointer}
+#refresh.spin svg{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.form{display:flex}
+input{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:0 11px;height:46px;width:100%}
+input:focus{outline:none;border-color:var(--accent)}
+input::placeholder{color:var(--muted);opacity:.7}
+.amt{flex:1;min-width:0;display:flex;align-items:center;gap:11px;height:68px;padding:0 14px;background:var(--card);border:1px solid var(--border);border-radius:14px}
+.amt:focus-within{border-color:var(--accent)}
+.amt input{flex:1;min-width:0;height:66px;border:0;border-radius:0;background:transparent;padding:0;direction:ltr;text-align:left;font-weight:700;font-size:19px}
+.cur{flex:none;max-width:60%;cursor:text}
+.cur .name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button.add{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:0;height:46px;cursor:pointer}
+.meta{display:flex;justify-content:space-between;gap:8px;margin:10px 2px 0;font-size:12px;color:var(--muted)}
+.meta a{color:inherit;direction:ltr;text-decoration:none}
+.list{margin-top:6px;display:flex;flex-direction:column;gap:10.75px}
+.sw{position:relative;border-radius:14px;overflow:hidden;-webkit-touch-callout:none}
+.sw.drag{z-index:5;box-shadow:0 10px 26px rgba(0,0,0,.28);transition:none}
+.sw .bg{position:absolute;inset:0;display:flex;align-items:center;padding:0 22px;color:#fff;font-weight:700}
+.item{height:68px;position:relative;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.info{min-width:0}
+.who{display:flex;align-items:center;gap:11px;min-width:0}
+.flag{flex:none;width:32px;text-align:center;font-size:27px;line-height:1}
+.flag img{display:block;width:32px;height:22px;object-fit:fill;border-radius:3px;filter:drop-shadow(0 0 1px rgba(0,0,0,.35));pointer-events:none}
+.name{font-weight:700;font-size:16px;overflow-wrap:anywhere}
+.sub{color:var(--muted);font-size:12.5px;margin-top:3px}
+.val{direction:ltr;font-weight:700;font-size:19px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.val small{font-size:12px;color:var(--muted);margin-left:5px}
+.empty{text-align:center;color:var(--muted);padding:30px 0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal[hidden]{display:none}
+.box{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;width:100%;max-width:400px;display:flex;flex-direction:column;gap:10px;max-height:100%}
+.box h2{margin:0 0 4px;font-size:18px;text-align:center}
+.box p{text-align:center;margin:0 0 6px;color:var(--muted)}
+.box p b{color:var(--text)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+button.add.danger{background:var(--danger)}
+button.cancel{font:inherit;font-weight:600;height:46px;color:var(--text);background:transparent;border:1.25px solid var(--border);border-radius:10px;cursor:pointer}
+.sheetm{align-items:flex-end;padding:0}
+.sheetm .box{max-width:520px;height:80%;border-radius:18px 18px 0 0;border-bottom:0;padding:10px 16px 0;animation:sheetUp .22s ease-out}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+.sheetm .box>*{flex:none}
+.grab{display:flex;justify-content:center;margin:-10px -16px;padding:10px 0 14px;cursor:grab;touch-action:none}
+.grab::before{content:"";width:38px;height:4px;border-radius:999px;background:var(--border)}
+.sheetm #opts{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));scrollbar-width:none}
+.opt{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:46px;padding:6px 14px;font:inherit;font-size:16px;color:var(--text);text-align:right;background:var(--bg);border:1px solid var(--border);border-radius:12px;cursor:pointer}
+.opt>span:last-child{color:var(--muted);font-size:13px;font-weight:700}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 24px);background:var(--text);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+#toast.show{opacity:1}
+/* ارتفاع ثابت للسطور حتى لا يغيّر خط الجهاز ارتفاع البطاقة */
+.item .name,.cur .name{line-height:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .sub{line-height:20px;margin-top:0}
+/* الاسم والعلم على اليسار والقيمة على اليمين */
+.item,.amt{flex-direction:row-reverse}
+.item .who,.cur{flex-direction:row-reverse}
+.item .info,.cur .name{text-align:left}
+.amt input{text-align:right}
+.amt input::placeholder{font-weight:400}
+/* القص أثناء السحب فقط، حتى لا تُقص حافة البطاقة وهي ساكنة */
+.sw{overflow:visible}
+.sw.swiping{overflow:hidden}
+.sw .bg{border-radius:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head" id="head">
+    <div class="top">
+      <h1><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M7.5 10h9l-3-3M16.5 14h-9l3 3"/></svg><span>محول العملات</span></h1>
+      <div class="tools">
+        <button id="refresh" aria-label="تحديث الأسعار"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
+        <button id="moreBtn" aria-label="المزيد"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg></button>
+        <input type="file" id="importFile" accept=".json,application/json" hidden>
+      </div>
+    </div>
+    <div class="form">
+      <div class="amt">
+        <label class="who cur" for="amt"><span class="flag" id="baseFlag" aria-hidden="true"></span><span class="name" id="baseName"></span></label>
+        <input id="amt" inputmode="decimal" placeholder="المبلغ" autocomplete="off" enterkeyhint="done">
+      </div>
+    </div>
+    <div class="meta"><span id="upd"></span><a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a></div>
+  </div>
+  <div class="list" id="list"></div>
+</div>
+
+<div class="modal sheetm" id="pmodal" hidden>
+  <div class="box">
+    <div class="grab" id="grab" role="button" aria-label="إغلاق"></div>
+    <h2>إضافة عملة</h2>
+    <input id="q" placeholder="بحث بالاسم أو الرمز" autocomplete="off" enterkeyhint="search">
+    <div id="opts"></div>
+  </div>
+</div>
+<div class="modal" id="emodal" hidden>
+  <div class="box">
+    <h2>تعديل اسم العملة</h2>
+    <input id="eName" maxlength="40" autocomplete="off" enterkeyhint="done">
+    <div class="btns"><button class="cancel" id="eCancel">إلغاء</button><button class="add" id="eSave">حفظ</button></div>
+  </div>
+</div>
+<div class="modal" id="dmodal" hidden>
+  <div class="box">
+    <h2>حذف العملة</h2>
+    <p>هل تريد حذف <b id="dName"></b>؟</p>
+    <div class="btns"><button class="cancel" id="dCancel">إلغاء</button><button class="add danger" id="dConfirm">حذف</button></div>
+  </div>
+</div>
+<div class="modal" id="imodal" hidden>
+  <div class="box">
+    <h2>استيراد العملات</h2>
+    <p>سيتم استبدال القائمة الحالية بعملات الملف وعددها <b id="iCount"></b>. هل تريد المتابعة؟</p>
+    <div class="btns"><button class="cancel" id="iCancel">إلغاء</button><button class="add danger" id="iConfirm">استبدال</button></div>
+  </div>
+</div>
+<div id="hmenu" class="dmenu" hidden>
+  <button id="hAdd"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><span>إضافة</span></button>
+  <button id="hImport"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 10.5l5 5 5-5"/><path d="M5 19h14"/></svg><span>استيراد</span></button>
+  <button id="hExport"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5"/><path d="M7 9.5l5-5 5 5"/><path d="M5 19h14"/></svg><span>تصدير</span></button>
+  <button id="hTheme"></button>
+</div>
+<div id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const KEY='my-currency';
+const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(KEY+k));return v==null?d:v}catch(e){return d}};
+const store=(k,v)=>{try{localStorage.setItem(KEY+k,JSON.stringify(v))}catch(e){}};
+
+let list=load('-list',['JOD','USD','SAR','AED','KWD','EUR']);
+let base=load('-base','JOD');
+let data=load('-rates',null);
+const listEl=$('list'),amt=$('amt');
+amt.value=load('-amt','1');
+
+const toLatin=s=>String(s).replace(/[\u0660-\u0669]/g,c=>c.charCodeAt(0)-0x660).replace(/[\u06F0-\u06F9]/g,c=>c.charCodeAt(0)-0x6F0).replace(/\u066B/g,'.').replace(/[\u060C\u066C]/g,',');
+/* القيمة الكاملة بعد التبديل بين العملات، حتى لا يتراكم التقريب */
+let exact=load('-exact',null);
+function amount(){
+  if(exact!==null)return exact;
+  let v=toLatin(amt.value).replace(/\s/g,'');
+  v=/^\d{1,3}(,\d{3})+(\.\d*)?$/.test(v)?v.replace(/,/g,''):v.replace(',','.');
+  const x=Number(v);
+  return v!==''&&isFinite(x)&&x>=0?x:null;
+}
+let names=null;
+try{names=new Intl.DisplayNames(['ar'],{type:'currency'})}catch(e){}
+const defName=c=>{try{return names&&names.of(c)||c}catch(e){return c}};
+let custom=load('-names',{});
+const nameOf=c=>custom[c]||defName(c);
+/* العلم المسطح من أول حرفين في رمز العملة، والعملات المشتركة بين عدة دول لها كرة أرضية.
+   إذا تعذر تحميل الصورة يظهر علم الإيموجي */
+const SHARED={XAF:'🌍',XOF:'🌍',XCD:'🌎',XCG:'🌎',XDR:'🌐'};
+function setFlag(el,c){
+  if(SHARED[c]){el.textContent=SHARED[c];return}
+  const cc=c==='ANG'?'CW':c.slice(0,2);
+  const im=new Image();im.alt='';im.loading='lazy';im.draggable=false;
+  im.onerror=()=>{el.textContent=String.fromCodePoint(...[...cc].map(x=>0x1F1A5+x.charCodeAt(0)))};
+  im.src='https://flagcdn.com/w80/'+cc.toLowerCase()+'.png';
+  el.appendChild(im);
+}
+const digits=c=>{try{return new Intl.NumberFormat('en-US',{style:'currency',currency:c}).resolvedOptions().maximumFractionDigits}catch(e){return 2}};
+const fmt=(n,c)=>{const d=digits(c);return n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})};
+const rate=(from,to)=>{const r=data&&data.rates;return r&&r[from]&&r[to]?r[to]/r[from]:null};
+/* سعر الوحدة: ثلاث خانات عشرية، والأسعار الأصغر من 0.001 تبقى كما هي حتى لا تظهر صفراً */
+const fmtRate=n=>n>=0.001?n.toLocaleString('en-US',{maximumFractionDigits:3}):String(Number(n.toPrecision(3)));
+
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),1500)}
+
+/* الأسعار */
+let loading=false;
+async function fetchRates(manual){
+  if(loading)return;
+  loading=true;$('refresh').classList.add('spin');
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),12000);
+  try{
+    const r=await fetch('https://open.er-api.com/v6/latest/USD',{signal:ctl.signal});
+    const j=await r.json();
+    if(j.result!=='success'||!j.rates)throw 0;
+    data={rates:j.rates,at:j.time_last_update_unix,next:j.time_next_update_unix};
+    store('-rates',data);render();
+    if(manual)toast('الأسعار محدثة');
+  }catch(e){if(manual||!data)toast('تعذر تحديث الأسعار');render()}
+  finally{clearTimeout(t);loading=false;$('refresh').classList.remove('spin')}
+}
+const stale=()=>!data||!data.next||Date.now()/1000>data.next;
+$('refresh').onclick=()=>fetchRates(true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&stale())fetchRates()});
+window.addEventListener('online',()=>{if(stale())fetchRates()});
+
+/* العرض */
+function paint(){
+  const a=amount();
+  [...listEl.children].forEach(sw=>{
+    const c=sw._c;if(!c)return;
+    const r=rate(base,c),v=a!==null&&r!==null?a*r:null;
+    sw.querySelector('.item').classList.toggle('on',c===base);
+    sw.querySelector('.num').textContent=v===null?'—':fmt(v,c);
+    sw.querySelector('.sub').textContent=c===base?'عملة الإدخال':r===null?'':'1 '+base+' = '+fmtRate(r)+' '+c;
+    sw.querySelector('.sub').dir=c===base||r===null?'rtl':'ltr';
+    sw.querySelector('.sub').style.textAlign='left';
+  });
+}
+/* علم واسم عملة الإدخال في الأعلى */
+function showBase(){
+  const f=$('baseFlag'),has=list.length>0;
+  if(f.dataset.c!==(has?base:'')){f.dataset.c=has?base:'';f.textContent='';if(has)setFlag(f,base)}
+  $('baseName').textContent=has?nameOf(base):'';
+  amt.setAttribute('aria-label',has?'المبلغ بعملة '+nameOf(base):'المبلغ');
+}
+function render(){
+  if(!list.includes(base)&&list.length){base=list[0];store('-base',base)}
+  showBase();
+  const d=data&&data.at?new Date(data.at*1000):null;
+  $('upd').textContent=d?d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate():'لا توجد أسعار بعد';
+  const y=listEl.scrollTop;
+  listEl.innerHTML='';
+  if(!list.length){listEl.innerHTML='<div class="empty">أضف عملة من القائمة ⋮</div>';return}
+  list.forEach(c=>{
+    const sw=document.createElement('div');sw.className='sw';sw._c=c;
+    sw.innerHTML='<div class="bg"></div><div class="item"><div class="who"><span class="flag" aria-hidden="true"></span><div class="info"><div class="name"></div><div class="sub"></div></div></div><div class="val"><span class="num"></span><small></small></div></div>';
+    setFlag(sw.querySelector('.flag'),c);
+    sw.querySelector('.name').textContent=nameOf(c);
+    sw.querySelector('small').textContent=c;
+    listEl.appendChild(sw);
+    attachSwipe(sw.lastChild,sw.firstChild,c);
+  });
+  paint();listEl.scrollTop=y;
+}
+/* لمس البطاقة يجعلها عملة الإدخال مع الإبقاء على قيمتها */
+function setBase(c){
+  if(c===base){amt.focus();amt.select();return}
+  const a=amount(),r=rate(base,c);
+  if(a!==null&&r!==null){exact=a*r;amt.value=String(Number(exact.toFixed(digits(c))));store('-amt',amt.value);store('-exact',exact)}
+  base=c;store('-base',base);showBase();paint();
+}
+amt.addEventListener('input',()=>{exact=null;store('-exact',null);store('-amt',amt.value);paint()});
+amt.addEventListener('focus',()=>setTimeout(()=>amt.select(),0));
+amt.addEventListener('keydown',e=>{if(e.key==='Enter')amt.blur()});
+
+
+/* السحب: يسار = تعديل ، يمين = حذف ، ضغط مطول = ترتيب */
+let dragActive=false,swiped=false;
+window.addEventListener('touchmove',e=>{if(dragActive)e.preventDefault()},{passive:false});
+function attachSwipe(el,bg,c){
+  const sw=el.parentElement;
+  let sx=0,sy=0,dx=0,active=false,horiz=null,id=null,timer=null,drag=false,baseTop=0,baseScroll=0,ty=0,lastY=0;
+  const place=()=>{ty=lastY-sy+(listEl.scrollTop-baseScroll)-(sw.offsetTop-baseTop);sw.style.transform='translateY('+ty+'px) scale(1.02)'};
+  const reorder=()=>{
+    for(let k=0;k<8;k++){
+      const m=sw.offsetTop+ty+sw.offsetHeight/2,p=sw.previousElementSibling,n=sw.nextElementSibling;
+      if(p&&m<p.offsetTop+p.offsetHeight/2)listEl.insertBefore(p,n);
+      else if(n&&m>n.offsetTop+n.offsetHeight/2)listEl.insertBefore(n,sw);
+      else break;
+      place();
+    }
+  };
+  el.addEventListener('contextmenu',e=>e.preventDefault());
+  el.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    sx=e.clientX;sy=e.clientY;dx=0;active=true;horiz=null;id=e.pointerId;
+    clearTimeout(timer);
+    timer=setTimeout(()=>{
+      if(!active||horiz!==null)return;
+      drag=true;dragActive=true;
+      try{el.setPointerCapture(id)}catch(_){}
+      baseTop=sw.offsetTop;baseScroll=listEl.scrollTop;lastY=sy;
+      sw.classList.add('drag');
+      if(navigator.vibrate)navigator.vibrate(15);
+      place();
+    },380);
+  });
+  el.addEventListener('pointermove',e=>{
+    if(!active||e.pointerId!==id)return;
+    if(drag){
+      lastY=e.clientY;
+      if(lastY<$('head').getBoundingClientRect().bottom+30)listEl.scrollBy(0,-12);else if(lastY>window.innerHeight-70)listEl.scrollBy(0,12);
+      place();reorder();return;
+    }
+    const mx=e.clientX-sx,my=e.clientY-sy;
+    if(horiz===null){
+      if(Math.abs(mx)<8&&Math.abs(my)<8)return;
+      clearTimeout(timer);
+      horiz=Math.abs(mx)>Math.abs(my);
+      if(!horiz){active=false;return}
+      try{el.setPointerCapture(id)}catch(_){}
+    }
+    dx=Math.max(-140,Math.min(140,mx));
+    sw.classList.add('swiping');
+    el.style.transition='none';el.style.transform='translateX('+dx+'px)';
+    bg.style.background=dx<0?'var(--accent)':'var(--danger)';
+    bg.style.justifyContent=dx<0?'flex-start':'flex-end';
+    bg.textContent=dx<0?'تعديل':'حذف';
+  });
+  const end=e=>{
+    clearTimeout(timer);
+    if(!active)return;
+    active=false;
+    if(drag){
+      drag=false;dragActive=false;
+      sw.classList.remove('drag');
+      sw.style.transition='transform .15s';sw.style.transform='';
+      list=[...listEl.children].map(x=>x._c).filter(Boolean);store('-list',list);
+      swiped=true;setTimeout(()=>{swiped=false},300);
+      setTimeout(render,180);
+      return;
+    }
+    el.style.transition='transform .2s';el.style.transform='';
+    setTimeout(()=>{bg.style.background='';bg.textContent='';sw.classList.remove('swiping')},200);
+    if(horiz){
+      swiped=true;setTimeout(()=>{swiped=false},300);
+      if(e.type==='pointerup'&&Math.abs(dx)>=80){
+        dx<0?openEdit(c):askDelete(c);
+      }
+    }
+  };
+  el.addEventListener('pointerup',end);
+  el.addEventListener('pointercancel',end);
+  el.addEventListener('click',()=>{if(!swiped)setBase(c)});
+}
+
+/* تعديل الاسم: تركه فارغاً يعيد الاسم الأصلي */
+let editing=null;
+const emodal=$('emodal'),eName=$('eName');
+function openEdit(c){editing=c;eName.value=nameOf(c);eName.placeholder=defName(c);emodal.hidden=false;fitEdit();eName.focus()}
+function closeEdit(){emodal.hidden=true;editing=null;fitEdit()}
+function fitEdit(){
+  const v=window.visualViewport,s=emodal.style;
+  if(!v||emodal.hidden){s.top=s.height=s.bottom='';return}
+  s.top=v.offsetTop+'px';s.height=v.height+'px';s.bottom='auto';
+}
+if(window.visualViewport){visualViewport.addEventListener('resize',fitEdit);visualViewport.addEventListener('scroll',fitEdit)}
+$('eSave').onclick=()=>{
+  if(!editing)return;
+  const n=eName.value.trim();
+  if(n&&n!==defName(editing))custom[editing]=n;else delete custom[editing];
+  store('-names',custom);closeEdit();render();
+};
+$('eCancel').onclick=closeEdit;
+emodal.onclick=e=>{if(e.target===emodal)closeEdit()};
+eName.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('eSave').click()}});
+
+/* الحذف */
+let deleting=null;
+function askDelete(c){deleting=c;$('dName').textContent=nameOf(c);$('dmodal').hidden=false}
+function closeDel(){$('dmodal').hidden=true;deleting=null}
+$('dCancel').onclick=closeDel;
+$('dConfirm').onclick=()=>{list=list.filter(c=>c!==deleting);store('-list',list);closeDel();render()};
+$('dmodal').onclick=e=>{if(e.target===$('dmodal'))closeDel()};
+
+/* نافذة إضافة العملة */
+const pmodal=$('pmodal'),q=$('q');
+const norm=t=>String(t).toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').trim();
+let pushed=false;
+function fillOpts(){
+  const box=$('opts'),n=norm(q.value);
+  box.innerHTML='';
+  if(!data){box.innerHTML='<div class="empty">تحتاج إلى اتصال لتحميل العملات</div>';return}
+  const found=Object.keys(data.rates).filter(c=>!list.includes(c)&&(!n||c.toLowerCase().includes(n)||norm(nameOf(c)).includes(n)||norm(defName(c)).includes(n)));
+  if(!found.length){box.innerHTML='<div class="empty">لا توجد نتائج</div>';return}
+  found.forEach(c=>{
+    const b=document.createElement('button');b.className='opt';
+    b.innerHTML='<span class="who"><span class="flag" aria-hidden="true"></span><span></span></span><span></span>';
+    setFlag(b.querySelector('.flag'),c);b.firstChild.lastChild.textContent=nameOf(c);b.lastChild.textContent=c;
+    b.onclick=()=>{list.push(c);store('-list',list);closeP();render();listEl.scrollTo(0,listEl.scrollHeight)};
+    box.appendChild(b);
+  });
+}
+function fitSheet(){
+  const v=window.visualViewport,s=pmodal.style;
+  if(!v||pmodal.hidden){s.top=s.height=s.bottom='';return}
+  s.top=v.offsetTop+'px';s.height=v.height+'px';s.bottom='auto';
+}
+if(window.visualViewport){visualViewport.addEventListener('resize',fitSheet);visualViewport.addEventListener('scroll',fitSheet)}
+function openP(){
+  q.value='';pmodal.hidden=false;fillOpts();$('opts').scrollTop=0;fitSheet();
+  try{history.pushState({sh:1},'');pushed=true}catch(e){}
+}
+function hideP(){pmodal.hidden=true;q.blur();fitSheet()}
+function closeP(){hideP();if(pushed){pushed=false;history.back()}}
+$('hAdd').onclick=()=>{closeMenu();openP()};
+q.addEventListener('input',fillOpts);
+pmodal.addEventListener('click',e=>{if(e.target===pmodal)closeP()});
+window.addEventListener('popstate',()=>{if(pushed){pushed=false;hideP()}});
+(function(){
+  const g=$('grab'),bx=pmodal.firstElementChild;
+  let y0=null,dy=0;
+  g.addEventListener('pointerdown',e=>{y0=e.clientY;dy=0;g.setPointerCapture(e.pointerId);bx.style.transition='none'});
+  g.addEventListener('pointermove',e=>{if(y0===null)return;dy=Math.max(0,e.clientY-y0);bx.style.transform='translateY('+dy+'px)'});
+  const end=e=>{
+    if(y0===null)return;y0=null;
+    bx.style.transition=bx.style.transform='';
+    if(e.type==='pointerup'&&(dy>90||dy<6))closeP();
+  };
+  g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
+})();
+
+/* القائمة */
+const hmenu=$('hmenu');
+const closeMenu=()=>{hmenu.hidden=true};
+$('moreBtn').onclick=()=>{
+  if(!hmenu.hidden){closeMenu();return}
+  hmenu.hidden=false;
+  const r=$('moreBtn').getBoundingClientRect();
+  hmenu.style.left=Math.max(8,Math.min(r.left,window.innerWidth-hmenu.offsetWidth-8))+'px';
+  hmenu.style.top=(r.bottom+6)+'px';
+};
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#hmenu,#moreBtn'))closeMenu()},true);
+window.addEventListener('resize',closeMenu);
+
+/* الوضع الليلي: يتبع الهاتف إلى أن تختار بنفسك */
+const ICON=p=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
+const MOON=ICON('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>');
+const SUN=ICON('<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/>');
+const darkMQ=matchMedia('(prefers-color-scheme: dark)');
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':darkMQ.matches};
+function showTheme(){
+  const d=isDark();
+  $('hTheme').innerHTML=(d?SUN:MOON)+'<span>'+(d?'وضع نهاري':'وضع ليلي')+'</span>';
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m.content=d?'#10161c':'#f4f6f8');
+}
+$('hTheme').onclick=()=>{
+  const t=isDark()?'light':'dark';
+  document.documentElement.dataset.theme=t;store('-theme',t);closeMenu();showTheme();
+};
+darkMQ.addEventListener('change',showTheme);
+showTheme();
+
+/* تصدير / استيراد */
+$('hExport').onclick=()=>{
+  closeMenu();
+  const b=new Blob([JSON.stringify({app:'my-currency',list,names:custom,base},null,1)],{type:'application/json'});
+  const a=document.createElement('a'),t=new Date(),p=n=>String(n).padStart(2,'0');
+  a.href=URL.createObjectURL(b);a.download='currencies '+p(t.getDate())+'-'+p(t.getMonth()+1)+'-'+t.getFullYear()+'.json';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+const fileEl=$('importFile'),imodal=$('imodal');
+let pending=null;
+$('hImport').onclick=()=>{closeMenu();fileEl.click()};
+fileEl.onchange=()=>{
+  const f=fileEl.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{
+      const raw=JSON.parse(rd.result);
+      const codes=[...new Set(raw.list.filter(c=>typeof c==='string'&&/^[A-Z]{3}$/.test(c)))];
+      if(!codes.length)throw 0;
+      const nm={};
+      codes.forEach(c=>{const n=raw.names&&raw.names[c];if(typeof n==='string'&&n.trim())nm[c]=n.trim().slice(0,40)});
+      pending={list:codes,names:nm,base:codes.includes(raw.base)?raw.base:codes[0]};
+      $('iCount').textContent=codes.length;imodal.hidden=false;
+    }catch(e){toast('الملف غير صالح')}
+    fileEl.value='';
+  };
+  rd.readAsText(f);
+};
+function closeImp(){imodal.hidden=true;pending=null}
+$('iConfirm').onclick=()=>{
+  if(pending){
+    /* المبلغ يبقى بقيمته ويُحسب على عملة الإدخال المستوردة */
+    if(pending.base!==base){exact=null;store('-exact',null)}
+    ({list,base}=pending);custom=pending.names;
+    store('-list',list);store('-base',base);store('-names',custom);
+    render();listEl.scrollTo(0,0);toast('تم الاستبدال');
+  }
+  closeImp();
+};
+$('iCancel').onclick=closeImp;
+imodal.onclick=e=>{if(e.target===imodal)closeImp()};
+
+render();
+if(stale())fetchRates();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
+</script>
+</body>
+</html>
