@@ -101,6 +101,10 @@ button.cancel{font:inherit;font-weight:600;height:46px;color:var(--text);backgro
 .sw{overflow:visible}
 .sw.swiping{overflow:hidden}
 .sw .bg{border-radius:14px}
+/* مسافة البطاقة العلوية عن القائمة مثل المسافة بين البطاقات */
+.head{padding-bottom:6px}
+.wrap>.list{padding-top:5px}
+.wrap>.list>.meta{margin:0 2px}
 </style>
 </head>
 <body>
@@ -171,6 +175,7 @@ const store=(k,v)=>{try{localStorage.setItem(KEY+k,JSON.stringify(v))}catch(e){}
 let list=load('-list',['JOD','USD','SAR','AED','KWD','EUR']);
 let base=load('-base','JOD');
 let data=load('-rates',null);
+const metaEl=document.querySelector('.meta');
 const listEl=$('list'),amt=$('amt');
 amt.value=load('-amt','1');
 
@@ -256,7 +261,7 @@ function render(){
   $('upd').textContent=d?d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate():'لا توجد أسعار بعد';
   const y=listEl.scrollTop;
   listEl.innerHTML='';
-  if(!list.length){listEl.innerHTML='<div class="empty">أضف عملة من القائمة ⋮</div>';return}
+  if(!list.length){listEl.innerHTML='<div class="empty">أضف عملة من القائمة ⋮</div>';listEl.appendChild(metaEl);return}
   list.forEach(c=>{
     const sw=document.createElement('div');sw.className='sw';sw._c=c;
     sw.innerHTML='<div class="bg"></div><div class="item"><div class="who"><span class="flag" aria-hidden="true"></span><div class="info"><div class="name"></div><div class="sub"></div></div></div><div class="val"><span class="num"></span><small></small></div></div>';
@@ -266,6 +271,7 @@ function render(){
     listEl.appendChild(sw);
     attachSwipe(sw.lastChild,sw.firstChild,c);
   });
+  listEl.appendChild(metaEl);
   paint();listEl.scrollTop=y;
 }
 /* لمس البطاقة يجعلها عملة الإدخال مع الإبقاء على قيمتها */
@@ -291,7 +297,7 @@ function attachSwipe(el,bg,c){
     for(let k=0;k<8;k++){
       const m=sw.offsetTop+ty+sw.offsetHeight/2,p=sw.previousElementSibling,n=sw.nextElementSibling;
       if(p&&m<p.offsetTop+p.offsetHeight/2)listEl.insertBefore(p,n);
-      else if(n&&m>n.offsetTop+n.offsetHeight/2)listEl.insertBefore(n,sw);
+      else if(n&&n._c&&m>n.offsetTop+n.offsetHeight/2)listEl.insertBefore(n,sw);
       else break;
       place();
     }
