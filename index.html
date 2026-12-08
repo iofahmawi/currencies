@@ -105,6 +105,7 @@ button.cancel{font:inherit;font-weight:600;height:46px;color:var(--text);backgro
 .head{padding-bottom:6px}
 .wrap>.list{padding-top:5px}
 .wrap>.list>.meta{margin:0 2px}
+.amt small{flex:none;font-size:12px;font-weight:700;color:var(--muted);margin-left:-6px;direction:ltr;position:relative;top:2px}
 </style>
 </head>
 <body>
@@ -122,6 +123,7 @@ button.cancel{font:inherit;font-weight:600;height:46px;color:var(--text);backgro
       <div class="amt">
         <label class="who cur" for="amt"><span class="flag" id="baseFlag" aria-hidden="true"></span><span class="name" id="baseName"></span></label>
         <input id="amt" inputmode="decimal" placeholder="المبلغ" autocomplete="off" enterkeyhint="done">
+        <small id="baseCode"></small>
       </div>
     </div>
     <div class="meta"><span id="upd"></span><a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a></div>
@@ -252,6 +254,7 @@ function showBase(){
   const f=$('baseFlag'),has=list.length>0;
   if(f.dataset.c!==(has?base:'')){f.dataset.c=has?base:'';f.textContent='';if(has)setFlag(f,base)}
   $('baseName').textContent=has?nameOf(base):'';
+  $('baseCode').textContent=has?base:'';
   amt.setAttribute('aria-label',has?'المبلغ بعملة '+nameOf(base):'المبلغ');
 }
 function render(){
